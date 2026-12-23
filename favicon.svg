@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="pw-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10147E" />
+      <stop offset="100%" stop-color="#081FB0" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#pw-bg)" />
+  <rect y="54" width="64" height="10" rx="2" fill="#D00111" />
+  <text x="32" y="39" text-anchor="middle" font-family="Montserrat, Inter, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="-1" fill="#FFFFFF">PW</text>
+</svg>

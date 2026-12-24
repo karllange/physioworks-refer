@@ -1,4 +1,8 @@
 /*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://dannys-mac-mini.tail4f9573.ts.net:10000; frame-src https://dannys-mac-mini.tail4f9573.ts.net:10000; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+  Permissions-Policy: camera=(self "https://dannys-mac-mini.tail4f9573.ts.net:10000"), microphone=(self "https://dannys-mac-mini.tail4f9573.ts.net:10000"), display-capture=(self "https://dannys-mac-mini.tail4f9573.ts.net:10000"), clipboard-read=(self "https://dannys-mac-mini.tail4f9573.ts.net:10000"), clipboard-write=(self "https://dannys-mac-mini.tail4f9573.ts.net:10000"), geolocation=()
   X-Robots-Tag: noindex, nofollow, noarchive
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff

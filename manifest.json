@@ -1,0 +1,25 @@
+{
+  "name": "PhysioWorks Direct Referral Intake",
+  "short_name": "PW Refer",
+  "description": "Zero-login physician and medical assistant referral capture portal for PhysioWorks Kent and Silverdale.",
+  "start_url": "/snap-referral",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F7FB",
+  "theme_color": "#10147E",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

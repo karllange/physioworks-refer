@@ -6,20 +6,804 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#10147E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PW Refer" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
   <title>PhysioWorks | Direct Referral Intake</title>
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; height: 100dvh; width: 100%; overflow: hidden; background: #f5f7fb; }
-    iframe { border: 0; width: 100%; height: 100%; display: block; }
+    :root {
+      --pw-blue: #081FB0;
+      --pw-blue-hover: #05188A;
+      --pw-navy: #10147E;
+      --pw-blue-50: #EEF1FC;
+      --pw-blue-200: #B9C6F4;
+      --pw-red: #D00111;
+      --pw-green: #15803D;
+      --pw-green-dark: #166534;
+      --pw-green-50: #ECFDF5;
+      --pw-green-200: #A7F3D0;
+      --pw-amber: #B45309;
+      --pw-amber-50: #FFFBEB;
+      --pw-amber-200: #FCD34D;
+      --pw-ink: #0B1433;
+      --pw-ink-2: #2E3A5C;
+      --pw-muted: #5E6886;
+      --pw-surface: #F5F7FB;
+      --pw-card: #FFFFFF;
+      --pw-line: #E4E8F1;
+      --pw-line-strong: #CFD5E3;
+      --pw-ring: 0 0 0 3px rgba(8, 31, 176, 0.2);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: var(--pw-surface);
+      color: var(--pw-ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body.fallback-active {
+      overflow-y: auto;
+    }
+
+    #portal-frame {
+      border: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: var(--pw-surface);
+      transition: opacity 0.18s ease;
+    }
+
+    #portal-frame.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      visibility: hidden;
+    }
+
+    /* Initial 0-5s Connecting Overlay */
+    .pw-connecting {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      background: var(--pw-surface);
+      text-align: center;
+      transition: opacity 0.18s ease;
+    }
+
+    .pw-connecting[hidden] {
+      display: none !important;
+    }
+
+    .pw-spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 3px solid var(--pw-blue-200);
+      border-top-color: var(--pw-blue);
+      animation: pw-spin 0.8s linear infinite;
+    }
+
+    @keyframes pw-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .pw-connecting strong {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--pw-ink);
+    }
+
+    .pw-connecting span {
+      font-size: 0.82rem;
+      color: var(--pw-muted);
+      max-width: 360px;
+      line-height: 1.45;
+    }
+
+    /* Branded Outage / Firewall Fallback Shell */
+    .pw-fallback {
+      position: relative;
+      z-index: 30;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--pw-surface);
+    }
+
+    .pw-fallback[hidden] {
+      display: none !important;
+    }
+
+    .pw-topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--pw-line);
+      position: relative;
+      padding: max(13px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 13px max(16px, env(safe-area-inset-left));
+    }
+
+    .pw-topbar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--pw-blue) 0%, var(--pw-blue) 76%, var(--pw-red) 76%, var(--pw-red) 100%);
+    }
+
+    .pw-topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pw-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .pw-logo-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 9px;
+      display: block;
+    }
+
+    .pw-brand-copy strong {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--pw-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .pw-brand-copy span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--pw-muted);
+      margin-top: 1px;
+    }
+
+    .pw-pill-secure {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--pw-blue-50);
+      border: 1px solid var(--pw-blue-200);
+      color: var(--pw-blue);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .pw-main {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 22px 16px 40px;
+    }
+
+    .pw-card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--pw-card);
+      border: 1px solid var(--pw-line);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 12px 34px rgba(11, 20, 51, 0.08), 0 2px 6px rgba(11, 20, 51, 0.04);
+      display: grid;
+      gap: 18px;
+    }
+
+    .pw-status-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px 12px 16px;
+      border-radius: 12px;
+      background: var(--pw-amber-50);
+      border: 1px solid var(--pw-amber-200);
+      box-shadow: inset 4px 0 0 var(--pw-amber);
+      color: #78350F;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .pw-status-banner.online {
+      background: var(--pw-green-50);
+      border-color: var(--pw-green-200);
+      box-shadow: inset 4px 0 0 var(--pw-green);
+      color: var(--pw-green-dark);
+    }
+
+    .pw-status-banner svg {
+      flex: 0 0 auto;
+      margin-top: 2px;
+    }
+
+    .pw-hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.28rem, 3.4vw, 1.62rem);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--pw-navy);
+    }
+
+    .pw-hero p {
+      margin: 0;
+      font-size: 0.93rem;
+      line-height: 1.52;
+      color: var(--pw-ink-2);
+    }
+
+    .pw-clinics {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 660px) {
+      .pw-card {
+        padding: 28px 26px;
+      }
+      .pw-clinics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .pw-clinic-card {
+      border: 1.5px solid var(--pw-line-strong);
+      border-radius: 14px;
+      padding: 16px;
+      background: var(--pw-surface);
+      display: grid;
+      gap: 12px;
+    }
+
+    .pw-clinic-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--pw-line);
+      padding-bottom: 10px;
+    }
+
+    .pw-clinic-header h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--pw-ink);
+    }
+
+    .pw-clinic-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--pw-line-strong);
+      color: var(--pw-ink-2);
+    }
+
+    .pw-contact-row {
+      display: grid;
+      gap: 4px;
+    }
+
+    .pw-contact-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--pw-muted);
+    }
+
+    .pw-contact-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--pw-ink);
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pw-clinic-actions {
+      display: grid;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .pw-btn {
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .pw-btn:focus-visible {
+      outline: 2px solid var(--pw-blue);
+      outline-offset: 2px;
+      box-shadow: var(--pw-ring);
+    }
+
+    .pw-btn-primary {
+      border: 1.5px solid var(--pw-blue);
+      background: var(--pw-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(8, 31, 176, 0.18);
+    }
+
+    .pw-btn-primary:hover {
+      background: var(--pw-blue-hover);
+      border-color: var(--pw-blue-hover);
+    }
+
+    .pw-btn-copy {
+      border: 1.5px solid var(--pw-blue-200);
+      background: #FFFFFF;
+      color: var(--pw-blue);
+    }
+
+    .pw-btn-copy:hover {
+      background: var(--pw-blue-50);
+      border-color: var(--pw-blue);
+    }
+
+    .pw-btn-copy.copied {
+      background: var(--pw-green-50);
+      border-color: var(--pw-green-200);
+      color: var(--pw-green-dark);
+    }
+
+    .pw-btn-call {
+      border: 1.5px solid var(--pw-line-strong);
+      background: #FFFFFF;
+      color: var(--pw-ink);
+    }
+
+    .pw-btn-call:hover {
+      background: var(--pw-blue-50);
+      border-color: var(--pw-blue-200);
+      color: var(--pw-blue);
+    }
+
+    .pw-retry-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--pw-line);
+    }
+
+    .pw-retry-note {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--pw-muted);
+      line-height: 1.45;
+    }
+
+    .pw-sla-note {
+      padding: 12px 14px 12px 16px;
+      border-radius: 12px;
+      background: var(--pw-green-50);
+      border: 1px solid var(--pw-green-200);
+      box-shadow: inset 4px 0 0 var(--pw-green);
+      color: var(--pw-green-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
   </style>
 </head>
 <body>
   <iframe
+    id="portal-frame"
     src="https://dannys-mac-mini.tail4f9573.ts.net:10000/snap-referral"
     title="PhysioWorks Direct Referral Intake"
     referrerpolicy="no-referrer"
     allow="camera https://dannys-mac-mini.tail4f9573.ts.net:10000; microphone https://dannys-mac-mini.tail4f9573.ts.net:10000; display-capture https://dannys-mac-mini.tail4f9573.ts.net:10000; clipboard-read https://dannys-mac-mini.tail4f9573.ts.net:10000; clipboard-write https://dannys-mac-mini.tail4f9573.ts.net:10000"
     allowfullscreen
   ></iframe>
+
+  <div id="connecting-screen" class="pw-connecting" role="status" aria-live="polite">
+    <div class="pw-spinner" aria-hidden="true"></div>
+    <strong>Connecting to PhysioWorks Direct Referral Portal...</strong>
+    <span>Establishing encrypted on-premise intake session (Zero-PHI edge wrapper).</span>
+  </div>
+
+  <div id="fallback-screen" class="pw-fallback" hidden>
+    <header class="pw-topbar">
+      <div class="pw-topbar-inner">
+        <div class="pw-brand">
+          <img src="/favicon.svg" alt="PhysioWorks" class="pw-logo-mark" width="38" height="38" />
+          <div class="pw-brand-copy">
+            <strong>PhysioWorks Direct Referral Intake</strong>
+            <span>Kent &amp; Silverdale Outpatient Physical &amp; Work Rehab</span>
+          </div>
+        </div>
+        <span class="pw-pill-secure">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>24/7 Buffered Fax &amp; Direct Desk Backup</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="pw-main">
+      <section class="pw-card" aria-labelledby="fallback-heading">
+        <div id="gateway-banner" class="pw-status-banner" role="alert">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="gateway-banner-text">
+            Direct web capture is briefly restarting or restricted by your network firewall. Use our 24/7 buffered fax or direct clinic phone lines below so your referral is never delayed.
+          </span>
+        </div>
+
+        <div class="pw-hero">
+          <h1 id="fallback-heading">Send Your Referral Immediately — Zero Delay</h1>
+          <p>
+            Our carrier-buffered clinic fax lines receive and queue orders 24/7 even during local server maintenance, and our front desk schedules urgent post-op and workers' compensation referrals directly by phone.
+          </p>
+        </div>
+
+        <div class="pw-clinics">
+          <article class="pw-clinic-card" aria-label="PhysioWorks Kent Clinic">
+            <div class="pw-clinic-header">
+              <h2>PhysioWorks Kent</h2>
+              <span class="pw-clinic-tag">South King County</span>
+            </div>
+            <div class="pw-contact-row">
+              <span class="pw-contact-label">24/7 Buffered Referral Fax</span>
+              <span class="pw-contact-number">253-850-6445</span>
+            </div>
+            <div class="pw-contact-row">
+              <span class="pw-contact-label">Direct Front Desk Phone</span>
+              <span class="pw-contact-number">253-850-9780</span>
+            </div>
+            <div class="pw-clinic-actions">
+              <button type="button" class="pw-btn pw-btn-copy" data-copy-fax="253-850-6445" data-label="Copy Kent Fax (253-850-6445)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="pw-copy-text">Copy Kent Fax (253-850-6445)</span>
+              </button>
+              <a class="pw-btn pw-btn-call" href="tel:+12538509780">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>Call Kent Desk (253-850-9780)</span>
+              </a>
+            </div>
+          </article>
+
+          <article class="pw-clinic-card" aria-label="PhysioWorks Silverdale Clinic">
+            <div class="pw-clinic-header">
+              <h2>PhysioWorks Silverdale</h2>
+              <span class="pw-clinic-tag">Kitsap County</span>
+            </div>
+            <div class="pw-contact-row">
+              <span class="pw-contact-label">24/7 Buffered Referral Fax</span>
+              <span class="pw-contact-number">833-287-7170</span>
+            </div>
+            <div class="pw-contact-row">
+              <span class="pw-contact-label">Direct Front Desk Phone</span>
+              <span class="pw-contact-number">360-516-1210</span>
+            </div>
+            <div class="pw-clinic-actions">
+              <button type="button" class="pw-btn pw-btn-copy" data-copy-fax="833-287-7170" data-label="Copy Silverdale Fax (833-287-7170)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span class="pw-copy-text">Copy Silverdale Fax (833-287-7170)</span>
+              </button>
+              <a class="pw-btn pw-btn-call" href="tel:+13605161210">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>Call Silverdale Desk (360-516-1210)</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="pw-sla-note">
+          Clinical Turnaround Commitment: Patient outreach within 24–48 business hours of receipt (STAT / Post-Op referrals prioritized same-day across PT, OT, and Work Rehab).
+        </div>
+
+        <div class="pw-retry-bar">
+          <span id="retry-status" class="pw-retry-note">
+            Automatically checking direct portal availability every 15 seconds.
+          </span>
+          <button type="button" id="retry-portal-btn" class="pw-btn pw-btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span id="retry-btn-text">Retry Direct Portal</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var GATEWAY_ORIGIN = "https://dannys-mac-mini.tail4f9573.ts.net:10000";
+      var PORTAL_URL = GATEWAY_ORIGIN + "/snap-referral";
+      var PROBE_PATH = GATEWAY_ORIGIN + "/favicon.svg";
+      var HANDSHAKE_TIMEOUT_MS = 5000;
+      var ERROR_GRACE_RETRY_MS = 1200;
+      var AUTO_POLL_INTERVAL_MS = 15000;
+
+      // Scrub any unexpected query string or hash fragment from browser history (Zero-PHI)
+      try {
+        if (window.history && window.history.replaceState && (window.location.search || window.location.hash)) {
+          var cleanPath = window.location.pathname === "/" ? "/" : "/snap-referral";
+          window.history.replaceState(null, "", cleanPath);
+        }
+      } catch (e) {
+        // ignore history security restriction
+      }
+
+      var frame = document.getElementById("portal-frame");
+      var connectingEl = document.getElementById("connecting-screen");
+      var fallbackEl = document.getElementById("fallback-screen");
+      var retryBtn = document.getElementById("retry-portal-btn");
+      var retryBtnText = document.getElementById("retry-btn-text");
+      var retryStatus = document.getElementById("retry-status");
+      var bannerEl = document.getElementById("gateway-banner");
+      var bannerTextEl = document.getElementById("gateway-banner-text");
+
+      var activeProbe = null;
+      var timeoutTimer = null;
+      var graceTimer = null;
+      var pollTimer = null;
+      var revealTimer = null;
+      var portalHealthy = false;
+      var frameLoaded = false;
+
+      function clearTimers() {
+        if (timeoutTimer) { window.clearTimeout(timeoutTimer); timeoutTimer = null; }
+        if (graceTimer) { window.clearTimeout(graceTimer); graceTimer = null; }
+        if (revealTimer) { window.clearTimeout(revealTimer); revealTimer = null; }
+        if (activeProbe) {
+          activeProbe.onload = null;
+          activeProbe.onerror = null;
+          activeProbe = null;
+        }
+      }
+
+      function stopAutoPoll() {
+        if (pollTimer) {
+          window.clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      function showHealthyPortal() {
+        portalHealthy = true;
+        clearTimers();
+        stopAutoPoll();
+        document.body.classList.remove("fallback-active");
+        fallbackEl.hidden = true;
+        connectingEl.hidden = true;
+        frame.classList.remove("is-hidden");
+      }
+
+      function showFallbackCard() {
+        if (portalHealthy) return;
+        clearTimers();
+        document.body.classList.add("fallback-active");
+        frame.classList.add("is-hidden");
+        connectingEl.hidden = true;
+        fallbackEl.hidden = false;
+        retryBtn.disabled = false;
+        retryBtnText.textContent = "Retry Direct Portal";
+        startAutoPoll();
+      }
+
+      frame.addEventListener("load", function () {
+        frameLoaded = true;
+        if (portalHealthy) {
+          showHealthyPortal();
+        }
+      });
+
+      function runGatewayProbe(isRetryAttempt, isManualClick) {
+        if (isManualClick) {
+          portalHealthy = false;
+          frameLoaded = false;
+          retryBtn.disabled = true;
+          retryBtnText.textContent = "Checking Gateway...";
+          retryStatus.textContent = "Testing encrypted connection to on-premise intake gateway...";
+        }
+
+        clearTimers();
+
+        timeoutTimer = window.setTimeout(function () {
+          if (!portalHealthy) {
+            retryStatus.textContent = "Gateway timed out after 5 seconds. Automatically re-checking every 15 seconds.";
+            showFallbackCard();
+          }
+        }, HANDSHAKE_TIMEOUT_MS);
+
+        var img = new Image();
+        img.referrerPolicy = "no-referrer";
+        activeProbe = img;
+
+        img.onload = function () {
+          if (activeProbe !== img) return;
+          portalHealthy = true;
+          if (!fallbackEl.hidden || isManualClick) {
+            bannerEl.classList.add("online");
+            bannerTextEl.textContent = "Direct intake portal is back online. Opening capture screen...";
+            frame.src = PORTAL_URL;
+            window.setTimeout(function () {
+              showHealthyPortal();
+            }, 350);
+            return;
+          }
+          if (frameLoaded) {
+            showHealthyPortal();
+          } else {
+            revealTimer = window.setTimeout(showHealthyPortal, 650);
+          }
+        };
+
+        img.onerror = function () {
+          if (activeProbe !== img) return;
+          if (!isRetryAttempt) {
+            graceTimer = window.setTimeout(function () {
+              if (!portalHealthy) {
+                runGatewayProbe(true, false);
+              }
+            }, ERROR_GRACE_RETRY_MS);
+            return;
+          }
+          retryStatus.textContent = "Gateway unreachable right now. Automatically re-checking every 15 seconds.";
+          showFallbackCard();
+        };
+
+        img.src = PROBE_PATH + "?probe=" + Date.now();
+      }
+
+      function startAutoPoll() {
+        if (pollTimer) return;
+        pollTimer = window.setInterval(function () {
+          if (portalHealthy || fallbackEl.hidden) {
+            stopAutoPoll();
+            return;
+          }
+          var bgImg = new Image();
+          bgImg.referrerPolicy = "no-referrer";
+          bgImg.onload = function () {
+            bannerEl.classList.add("online");
+            bannerTextEl.textContent = "Direct intake portal is back online. Reconnecting now...";
+            frame.src = PORTAL_URL;
+            window.setTimeout(showHealthyPortal, 450);
+          };
+          bgImg.src = PROBE_PATH + "?poll=" + Date.now();
+        }, AUTO_POLL_INTERVAL_MS);
+      }
+
+      retryBtn.addEventListener("click", function () {
+        bannerEl.classList.remove("online");
+        bannerTextEl.textContent =
+          "Direct web capture is briefly restarting or restricted by your network firewall. Use our 24/7 buffered fax or direct clinic phone lines below so your referral is never delayed.";
+        frame.src = PORTAL_URL;
+        runGatewayProbe(true, true);
+      });
+
+      function copyFaxNumber(button) {
+        var fax = button.getAttribute("data-copy-fax") || "";
+        var defaultLabel = button.getAttribute("data-label") || "";
+        var labelSpan = button.querySelector(".pw-copy-text");
+
+        function markCopied() {
+          button.classList.add("copied");
+          if (labelSpan) {
+            labelSpan.textContent = "Copied " + fax;
+          }
+          window.setTimeout(function () {
+            button.classList.remove("copied");
+            if (labelSpan) {
+              labelSpan.textContent = defaultLabel;
+            }
+          }, 2400);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fax).then(markCopied).catch(function () {
+            fallbackExecCopy(fax, markCopied);
+          });
+        } else {
+          fallbackExecCopy(fax, markCopied);
+        }
+      }
+
+      function fallbackExecCopy(text, onDone) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "readonly");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          onDone();
+        } catch (e) {
+          // number remains visible and selectable on screen
+        }
+      }
+
+      var copyButtons = document.querySelectorAll("[data-copy-fax]");
+      for (var i = 0; i < copyButtons.length; i += 1) {
+        (function (btn) {
+          btn.addEventListener("click", function () {
+            copyFaxNumber(btn);
+          });
+        })(copyButtons[i]);
+      }
+
+      runGatewayProbe(false, false);
+    })();
+  </script>
 </body>
 </html>
